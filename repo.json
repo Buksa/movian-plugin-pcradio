@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "title": "pcradio",
+  "plugins": [
+    {
+      "id": "pcradio",
+      "version": "0.2.0",
+      "type": "ecmascript",
+      "apiversion": 2,
+      "title": "pcradio",
+      "category": "music",
+      "synopsis": "PCRadio: tens of thousands of internet radio stations by genre, country and topic",
+      "author": "Buksa",
+      "homepage": "https://github.com/Buksa/movian-plugin-pcradio",
+      "icon": "logo.png",
+      "showtimeVersion": "5.0.182",
+      "downloadURL": "https://github.com/Buksa/movian-plugin-pcradio/releases/download/v0.2.0/movian-plugin-pcradio-0.2.0.zip"
+    }
+  ]
+}

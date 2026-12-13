@@ -1,4 +1,4 @@
-{	
+{
 	"author": "Buksa",
 	"title": "pcradio",
 	"version": "0.2.0",
@@ -8,5 +8,7 @@
 	"type": "ecmascript",
 	"id": "pcradio",
 	"icon": "logo.png",
-	"category": "music"
+	"category": "music",
+	"synopsis": "PCRadio: tens of thousands of internet radio stations by genre, country and topic",
+	"homepage": "https://github.com/Buksa/movian-plugin-pcradio"
 }
