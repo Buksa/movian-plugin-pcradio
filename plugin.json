@@ -1,10 +1,10 @@
 {	
 	"author": "Buksa",
 	"title": "pcradio",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"apiversion": 2,
 	"file": "index.js",
-	"showtimeVersion": "5.0.237",
+	"showtimeVersion": "5.0.182",
 	"type": "ecmascript",
 	"id": "pcradio",
 	"icon": "logo.png",

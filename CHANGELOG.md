@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 — 2026-12-13
+
+### Added
+- A left rail menu, like in the HDRezka plugin: Search, Popular, Listening today, Editor's choice, New, Topics, Exit. Press Left on the first column to open it.
+- Search asks for a station name and lists the matches.
+- Topics: the site's 15 curated collections ("Хороший сон", "Работа в офисе", …), each opens its stations.
+
+### Changed
+- Sort, genre and country filters stay in the page menu (Right on the last column), on the Popular page.
+- Requires Movian 5.0.182 or newer (0.1.0 needed 5.0.237).
+
 ## 0.1.0 — 2026-12-13
 
 pcradio.ru moved to pcradio.app. The old station pages are gone, so 0.0.4 shows an empty list.

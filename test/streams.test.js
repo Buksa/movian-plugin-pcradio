@@ -1,8 +1,8 @@
 // Run: node test/streams.test.js — loads index.js with stubbed Movian modules and checks the stream parsers.
 var vm = require('vm'), fs = require('fs'), path = require('path'), assert = require('assert');
 
-var master = '', route, failApi = false;
-var stub = { create: function() {}, Route: function(re, cb) { route = cb; }, register: function() {},
+var master = '', routes = {}, failApi = false;
+var stub = { create: function() {}, Route: function(re, cb) { routes[re] = cb; }, register: function() {},
              request: function(url) {
                  if (failApi && url.indexOf('stations/browse') > 0) throw new Error('network down');
                  return { toString: function() { return master; } };
@@ -40,9 +40,12 @@ master = JSON.stringify({ genres: [], results: [], next: null, num_pages: 1 });
 failApi = true;
 var notified; stub.notify = function(m) { notified = m; };
 var page = { model: {}, metadata: {}, options: { createMultiOpt: function() {} },
-             haveMore: function(v) { page.more = v; }, flush: function() {}, appendItem: function() {} };
+             haveMore: function(v) { page.more = v; }, flush: function() {}, appendItem: function() {},
+             onEvent: function() {} };
 ctx.console = { error: function() {} };
-route(page);
+routes['pcradio:start'](page);
+assert.equal(page.metadata.railFocus, 'popular');
+assert.equal(page.model.navigation.filter(function(m) { return m.active; })[0].key, 'popular');
 assert.strictEqual(page.loading, false);
 assert.strictEqual(page.more, false);
 assert.ok(/network down/.test(notified));
