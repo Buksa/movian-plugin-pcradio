@@ -28,7 +28,9 @@ widget(container_z, {
     cloner($self.model.nodes, container_z, {
       weight: -1;  // glw_array: row height = width / 1, a square tile; children filter their Y constraints
       focusable: true;
-      onEvent(activate, navOpen($self.url, void, $self, $parent.model, void, $parent.url));
+      // Stations play in place like skin items/rect/station.view (audio.view); folders open a page.
+      onEvent(activate, playTrackFromSource($self, $parent.model), $self.type == "station");
+      onEvent(activate, navOpen($self.url, void, $self, $parent.model, void, $parent.url), $self.type != "station");
       onEvent(copy, deliverRef($core.clipboard.setFromItem, $self));
 
       widget(quad, { color: 0.12; });
@@ -37,7 +39,7 @@ widget(container_z, {
         filterConstraintX: true;
         filterConstraintY: true;
         source: $self.metadata.icon;
-        color: 0.85 + iir(isNavFocused() + isHovered(), 4) * 0.15;
+        color: (0.85 + iir(isNavFocused() + isHovered(), 4) * 0.15) * (1 - 0.7 * iir($self.media.loading, 8));
         $clone.hasArt = isLoaded();
       });
 
@@ -59,11 +61,19 @@ widget(container_z, {
         });
       });
 
+      widget(container_y, {
+        filterConstraintX: true;
+        filterConstraintY: true;
+        space(0.5);
+        widget(throbber, { alpha: iir($self.media.loading, 8); });
+        space(0.5);
+      });
+
       widget(icon, {
-        hidden: $self.media.playstatus != "play";
-        align: topRight;
-        size: 1.6em;
-        source: "skin://icons/ic_play_arrow_48px.svg";
+        hidden: $self.media.loading || ($self.media.playstatus != "play" && $self.media.playstatus != "pause");
+        style: "GridItemIcon";
+        source: translate($self.media.playstatus, "skin://icons/ic_play_arrow_48px.svg",
+                          "pause", "skin://icons/ic_pause_48px.svg");
       });
 
       widget(border, { style: "GridBorder"; });

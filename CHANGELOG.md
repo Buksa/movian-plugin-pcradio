@@ -10,6 +10,7 @@
 
 ### Changed
 - Station logos fill square tiles with no side bars. The name shows on the focused tile.
+- HLS stations now play in place with the play icon and the now-playing bar, like the other stations, instead of opening the video player (the play time now counts too).
 - Genre and country moved from the Popular page menu to the rail. Popular keeps Сортировка.
 - Requires Movian 5.0.182 or newer (0.1.0 needed 5.0.237).
 
