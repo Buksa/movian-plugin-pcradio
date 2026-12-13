@@ -35,6 +35,15 @@ master = '#EXTM3U\n#EXTINF:6,\nseg.aac\n';
 var cyr = 'pcradio-hls://' + encodeURIComponent('https://h/радио.m3u8') + '/live.m3u8';
 assert.ok(/\nhttps:\/\/h\/радио\.m3u8\n$/.test(text(ctx.paddedPlaylist(cyr.slice(14)))));
 
+// getradio: never fetched by the plugin (TLS 1.3 only); a client-made sid goes straight to libavformat.
+var fetched = false, req0 = stub.request;
+stub.request = function() { fetched = true; return req0.apply(null, arguments); };
+var g = text(ctx.paddedPlaylist(encodeURIComponent('https://h.getradio.me/bestdeepfm/hls.m3u8') + '/live.m3u8'));
+assert.ok(/\nhttps:\/\/h\.getradio\.me\/bestdeepfm\/hls\.m3u8\?sid=[0-9a-f]{32}\n$/.test(g), g.slice(-80));
+assert.ok(!fetched);
+stub.request = req0;
+assert.equal(ctx.getradioVariant('https://hls-01-gpm.hostingradio.ru/x/playlist.m3u8'), null);
+
 // A failed station request must stop the spinner and pagination instead of throwing out of asyncPaginator.
 master = JSON.stringify({ genres: [], results: [], next: null, num_pages: 1 });
 failApi = true;

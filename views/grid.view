@@ -1,4 +1,6 @@
-// skin://pages/grid.view without navWrap: wrapping eats Left on the first column, so the rail never opens.
+// Square station grid. Started from skin://pages/grid.view, with two changes:
+// - no navWrap: wrapping eats Left on the first column, so the rail never opens;
+// - square tiles (weight -1, see glw_array.c), so a square logo fills its tile with no side bars.
 #import "skin://theme.view"
 #import "skin://styles/style_grid.view"
 
@@ -12,10 +14,8 @@ widget(container_z, {
     Xspacing: 0.5em;
     Yspacing: 0.5em;
 
-    childTilesX: select($ui.aspect > 1, 5, 2);
-    childTilesY: 4;
+    childTilesX: select($ui.aspect > 1, 6, 3);
     chaseFocus: true;
-
 
     clipOffsetTop: 3em;
     scrollThresholdTop: 4em;
@@ -25,13 +25,48 @@ widget(container_z, {
     clipAlpha: 0.2;
     clipBlur: 1;
 
-    cloner($self.model.nodes, loader, {
+    cloner($self.model.nodes, container_z, {
+      weight: -1;  // glw_array: row height = width / 1, a square tile; children filter their Y constraints
+      focusable: true;
+      onEvent(activate, navOpen($self.url, void, $self, $parent.model, void, $parent.url));
       onEvent(copy, deliverRef($core.clipboard.setFromItem, $self));
-      time: 0.1;
-      effect: blend;
-      noInitialTransform: true;
-      alt: "skin://items/rect/default.view";
-      source: "skin://items/rect/" + $self.type + ".view";
+
+      widget(quad, { color: 0.12; });
+
+      widget(image, {
+        filterConstraintX: true;
+        filterConstraintY: true;
+        source: $self.metadata.icon;
+        color: 0.85 + iir(isNavFocused() + isHovered(), 4) * 0.15;
+        $clone.hasArt = isLoaded();
+      });
+
+      // Title: always for tiles without art (genres), on focus for logos, which usually carry the name.
+      widget(container_y, {
+        filterConstraintX: true;
+        filterConstraintY: true;
+        align: select($clone.hasArt, bottom, center);
+        alpha: iir(!$clone.hasArt || isNavFocused() || isHovered() || $self.media.playstatus == "play", 4);
+        widget(container_z, {
+          widget(quad, { color: 0; alpha: select($clone.hasArt, 0.7, 0); });
+          widget(label, {
+            caption: $self.metadata.title;
+            align: center;
+            padding: [0.3em, 0.2em];
+            maxlines: 2;
+            ellipsize: true;
+          });
+        });
+      });
+
+      widget(icon, {
+        hidden: $self.media.playstatus != "play";
+        align: topRight;
+        size: 1.6em;
+        source: "skin://icons/ic_play_arrow_48px.svg";
+      });
+
+      widget(border, { style: "GridBorder"; });
     });
   });
   ScrollBar("scrollable", 3em, $ui.universeBottomHeight);

@@ -3,13 +3,18 @@
 ## 0.2.0 — 2026-12-13
 
 ### Added
-- A left rail menu, like in the HDRezka plugin: Search, Popular, Listening today, Editor's choice, New, Topics, Exit. Press Left on the first column to open it.
+- A left rail menu, like in the HDRezka plugin: Search, Popular, Listening today, Editor's choice, New, Genres, Countries, Topics, Exit. Press Left on the first column to open it.
 - Search asks for a station name and lists the matches.
+- Genres (15) and Countries (230, with flags) open their stations, sorted by the page menu's Сортировка.
 - Topics: the site's 15 curated collections ("Хороший сон", "Работа в офисе", …), each opens its stations.
 
 ### Changed
-- Sort, genre and country filters stay in the page menu (Right on the last column), on the Popular page.
+- Station logos fill square tiles with no side bars. The name shows on the focused tile.
+- Genre and country moved from the Popular page menu to the rail. Popular keeps Сортировка.
 - Requires Movian 5.0.182 or newer (0.1.0 needed 5.0.237).
+
+### Fixed
+- Stations on h.getradio.me play (BEST DEEP FM, SOUNDPARK DEEP, Свое FM, RCM Deep FM).
 
 ## 0.1.0 — 2026-12-13
 
