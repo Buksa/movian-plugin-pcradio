@@ -1,0 +1,4 @@
+#import "skin://theme.view"
+
+$view.contentPath = "grid.view";
+#include "rail_page.view"
