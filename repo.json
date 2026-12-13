@@ -4,7 +4,7 @@
   "plugins": [
     {
       "id": "pcradio",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "type": "ecmascript",
       "apiversion": 2,
       "title": "pcradio",
@@ -14,7 +14,7 @@
       "homepage": "https://github.com/Buksa/movian-plugin-pcradio",
       "icon": "logo.png",
       "showtimeVersion": "5.0.182",
-      "downloadURL": "https://github.com/Buksa/movian-plugin-pcradio/releases/download/v0.2.0/movian-plugin-pcradio-0.2.0.zip"
+      "downloadURL": "https://github.com/Buksa/movian-plugin-pcradio/releases/download/v0.2.1/movian-plugin-pcradio-0.2.1.zip"
     }
   ]
 }
