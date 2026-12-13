@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 — 2026-12-13
+
+### Fixed
+- HLS stations from hostingradio and emgsound (DFM, Юмор FM, Comedy Radio, Дорожное СПб, …) play in Movian Go. Their stream key is bound to the User-Agent, and Movian Go fetches the stream with its own HTTP client, not with libavformat as M7 does.
+
 ## 0.2.0 — 2026-12-13
 
 ### Added

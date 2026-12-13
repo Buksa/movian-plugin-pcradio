@@ -7,9 +7,24 @@ var stub = { create: function() {}, Route: function(re, cb) { routes[re] = cb; }
                  if (failApi && url.indexOf('stations/browse') > 0) throw new Error('network down');
                  return { toString: function() { return master; } };
              } };
-var ctx = { require: function() { return stub; }, Plugin: { path: '' }, console: console,
-            unescape: unescape, encodeURIComponent: encodeURIComponent, Uint8Array: Uint8Array, Date: Date };
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'index.js'), 'utf8'), ctx);
+var src = fs.readFileSync(path.join(__dirname, '..', 'index.js'), 'utf8');
+function load(coreVersion) {
+    var c = { require: function() { return stub; }, Plugin: { path: '' }, console: console, Core: { currentVersionString: coreVersion },
+              unescape: unescape, encodeURIComponent: encodeURIComponent, Uint8Array: Uint8Array, Date: Date };
+    vm.runInNewContext(src, c);
+    return c;
+}
+var ctx = load('5.0.500');
+
+// hlssid is bound to the User-Agent: fetch the master as the core will fetch the variant
+// (M7: libavformat's own client; Movian Go: its default HTTP client, so no override).
+[['5.0.500', 'Lavf/58.76.100'], ['8.4.6', undefined]].forEach(function(t) {
+    var ua, req0 = stub.request;
+    stub.request = function(url, opts) { ua = opts.headers['User-Agent']; return { toString: function() { return '#EXTM3U\n'; } }; };
+    load(t[0]).paddedPlaylist('https%3A%2F%2Fh%2Fp.m3u8/live.m3u8');
+    stub.request = req0;
+    assert.equal(ua, t[1], t[0]);
+});
 
 var enc = 'pcradio-hls://https%3A%2F%2Fh%2Fc%2Fplaylist.m3u8%3Fk/live.m3u8';
 assert.equal(ctx.streamUrl([{ url: 'https://h/c/playlist.m3u8?k' }, { url: '' }]), enc);

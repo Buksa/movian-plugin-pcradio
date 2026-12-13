@@ -34,8 +34,10 @@ function resolve(base, rel) {
 
 // One variant only: given a master, libavformat downloads every variant at once.
 // Hosts like hostingradio bind the variant's hlssid to the User-Agent, so ask as libavformat will.
-// shortcut: matches the core's bundled libavformat (ext/libav 4.4.7), update it when the core updates libav.
-var LAVF_UA = 'Lavf/58.76.100';
+// M7 hands the variant to libavformat's own HTTP client; Movian Go (version 8+) fetches it with its own HTTP client,
+// the same one, with the same User-Agent, as http.request here.
+// shortcut: matches M7's bundled libavformat (ext/libav 4.4.7), update it when M7 updates libav.
+var MASTER_HEADERS = parseInt(Core.currentVersionString, 10) >= 8 ? {} : { 'User-Agent': 'Lavf/58.76.100' };
 // h.getradio.me speaks only TLS 1.3, which Movian's own HTTP client (polarssl) cannot, so its master is never
 // read here. Its media playlist is the master URL plus a sid the server accepts from any client; libavformat
 // (GnuTLS) fetches it. shortcut: relies on that undocumented getradio behaviour; drop it once the core has TLS 1.3.
@@ -50,7 +52,7 @@ function paddedPlaylist(path) {
     var url = decodeURIComponent(path.replace(/\/live\.m3u8$/, ''));
     var lines = [], direct = getradioVariant(url);
     if (direct) url = direct;
-    else lines = http.request(url, { headers: { 'User-Agent': LAVF_UA } }).toString().split(/\r?\n/);
+    else lines = http.request(url, { headers: MASTER_HEADERS }).toString().split(/\r?\n/);
     for (var i = 0; i + 1 < lines.length; i++) {
         if (lines[i].indexOf('#EXT-X-STREAM-INF:') === 0) { url = resolve(url, lines[i + 1].trim()); break; }
     }
