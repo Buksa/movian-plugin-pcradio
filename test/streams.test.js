@@ -44,6 +44,15 @@ assert.ok(!fetched);
 stub.request = req0;
 assert.equal(ctx.getradioVariant('https://hls-01-gpm.hostingradio.ru/x/playlist.m3u8'), null);
 
+// An empty first page tells the user instead of showing a blank grid.
+failApi = false;
+master = JSON.stringify({ results: [], num_pages: 0 });
+var notes = [], empty = { model: {}, metadata: {}, options: { createMultiOpt: function() {} },
+    haveMore: function() {}, flush: function() {}, appendItem: function() {}, onEvent: function() {} };
+stub.notify = function(m) { notes.push(m); };
+routes['pcradio:search:(.*)'](empty, 'zzzzqqq');
+assert.deepEqual(notes, ['Ничего не найдено']);
+
 // A failed station request must stop the spinner and pagination instead of throwing out of asyncPaginator.
 master = JSON.stringify({ genres: [], results: [], next: null, num_pages: 1 });
 failApi = true;

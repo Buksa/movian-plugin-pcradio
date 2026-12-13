@@ -155,6 +155,7 @@ function stationList(page, path, args) {
         try {
             var d = api(path, args);
             d.results.forEach(function(st) { addStation(page, st); });
+            if (pageNumber === 1 && !d.results.length) popup.notify('Ничего не найдено', 3);
             pageNumber++;
             more = pageNumber <= d.num_pages;
         } catch (e) {

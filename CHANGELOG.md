@@ -4,7 +4,7 @@
 
 ### Added
 - A left rail menu, like in the HDRezka plugin: Search, Popular, Listening today, Editor's choice, New, Genres, Countries, Topics, Exit. Press Left on the first column to open it.
-- Search asks for a station name and lists the matches.
+- Search asks for a station name and lists the matches, or says «Ничего не найдено».
 - Genres (15) and Countries (230, with flags) open their stations, sorted by the page menu's Сортировка.
 - Topics: the site's 15 curated collections ("Хороший сон", "Работа в офисе", …), each opens its stations.
 
