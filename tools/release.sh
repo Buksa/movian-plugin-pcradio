@@ -26,12 +26,18 @@ number=${pr%% *}
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 git archive --format=zip -o "$tmp/$zip" HEAD plugin.json logo.png index.js views
 tagged=$(git rev-parse -q --verify "refs/tags/$tag^{commit}" || true)
-if [ -z "$tagged" ]; then
-    gh release create "$tag" "$tmp/$zip" -R "$repo" --target "$head" --latest \
-        --title "pcradio $version for Movian" --notes-file "$notes"
-elif [ "$tagged" != "$head" ]; then
+[ -z "$tagged" ] || [ "$tagged" = "$head" ] ||
     die "$tag exists on another commit; bump version in plugin.json and repo.json"
-fi
+# gh creates a draft, uploads and publishes in separate calls, so a failed run can stop between them.
+state=$(gh release view "$tag" -R "$repo" --json isDraft,isPrerelease,assets \
+    -q "\"\(.isDraft) \(.isPrerelease) \(any(.assets[]; .name == \"$zip\"))\"" 2>/dev/null || true)
+case "$state" in
+"false false true") ;;
+"") gh release create "$tag" "$tmp/$zip" -R "$repo" --target "$head" --latest \
+        --title "pcradio $version for Movian" --notes-file "$notes" ;;
+*)  gh release upload "$tag" "$tmp/$zip" -R "$repo" --clobber
+    gh release edit "$tag" -R "$repo" --target "$head" --draft=false --prerelease=false --latest ;;
+esac
 
 url="https://github.com/$repo/releases/latest/download/$zip"
 n=0

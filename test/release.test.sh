@@ -16,7 +16,13 @@ cat > "$t/bin/gh" <<'S'
 echo "gh $1 $2" >> "$T/log"
 case "$1 $2" in
 "pr view") echo "7 OPEN $(git rev-parse HEAD) main ${PR_STATE:-CLEAN}" ;;
-"release create") cp "$4" "$T/asset.zip"; git push -q origin "HEAD:refs/tags/$3" ;;
+"release view") cat "$T/state" 2>/dev/null || exit 1 ;;
+"release create")
+    git push -q origin "HEAD:refs/tags/$3"
+    [ -z "$BAD_CREATE" ] || exit 1
+    cp "$4" "$T/asset.zip"; echo "false false true" > "$T/state" ;;
+"release upload") cp "$4" "$T/asset.zip" ;;
+"release edit") echo "false false true" > "$T/state" ;;
 esac
 S
 cat > "$t/bin/curl" <<'S'
@@ -41,12 +47,17 @@ release && fail "ran on main"
 git checkout -qb rel; git commit -q --allow-empty -m rel
 PR_STATE=DIRTY release && fail "released an unmergeable PR"
 grep -q 'release create' "$t/log" && fail "created a release for an unmergeable PR"
+BAD_CREATE=1 release && fail "went on after a failed publication"
 BAD_DOWNLOAD=1 release && fail "accepted a bad download"
-grep -q 'release create' "$t/log" || fail "no release created"
+grep -q 'release create' "$t/log" || fail "a tag without a release was taken for a release"
 grep -q 'pr merge' "$t/log" && fail "merged after a bad download"
 release || fail "second run failed"
 grep -q 'release create' "$t/log" && fail "created the release twice"
 grep -q 'pr merge' "$t/log" || fail "did not merge"
+echo "true false false" > "$t/state"; rm "$t/asset.zip"
+release || fail "did not finish a draft"
+grep -q 'release upload' "$t/log" || fail "draft archive not uploaded"
+grep -q 'release edit' "$t/log" || fail "draft not published"
 git commit -q --allow-empty -m next
 release && fail "reused a version"
 grep -q 'pr merge' "$t/log" && fail "merged a reused version"
