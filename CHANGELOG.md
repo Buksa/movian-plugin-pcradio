@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2 — 2026-12-24
+
+### Fixed
+- The next updates replace the installed plugin. Before, each release was installed beside the old one and both ran, because the download address contained the version.
+
+### Upgrading
+- Once only: install 0.2.2 from the repository, then uninstall the old pcradio. The saved station sort order is not carried over.
+
 ## 0.2.1 — 2026-12-13
 
 ### Fixed
