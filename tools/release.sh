@@ -40,11 +40,12 @@ case "$state" in
 esac
 
 url="https://github.com/$repo/releases/latest/download/$zip"
+# GitHub moved the latest link about 90 s after publishing a release, so wait up to 5 minutes.
 n=0
-until curl -fsSL -m 20 -o "$tmp/got.zip" "$url" && cmp "$tmp/got.zip" "$tmp/$zip"; do
+until curl -fsL -m 20 -o "$tmp/got.zip" "$url" && cmp -s "$tmp/got.zip" "$tmp/$zip"; do
     n=$((n + 1))
-    [ $n -lt 5 ] || die "$url does not serve this build; PR #$number is not merged"
-    sleep "${RELEASE_RETRY_DELAY:-3}"
+    [ $n -lt 60 ] || die "$url does not serve this build; PR #$number is not merged"
+    sleep "${RELEASE_RETRY_DELAY:-5}"
 done
 # A merge commit keeps the tag on main; a squash would not.
 gh pr merge "$number" -R "$repo" --merge --match-head-commit "$head"
